@@ -73,6 +73,14 @@ def test_05_actual_ocr(env):
     img=Image.new('RGB',(1200,400),'white');draw=ImageDraw.Draw(img);font=ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',46);draw.text((50,40),'1. 什么是 RAII？',fill='black',font=font);draw.text((50,145),'Answer: C++ 资源管理',fill='black',font=font);png=t/'mixed.png';img.save(png);scan=t/'scan.pdf';img.save(scan,'PDF',resolution=150)
     for path,mime in [(png,'image/png'),(scan,'application/pdf')]:
         job=wait_job(c,path,mime); page=job['pages'][0];assert page['method']=='ocr' and 'RAII' in page['text'] and page['blocks'];assert any('\u4e00'<=a<='\u9fff' for a in page['text']);print('Actual OCR',path.name,repr(page['text']));assert g.get('/api/files/'+str(job['file'])).status_code==401
+    # Reproduce the previously failing browser fixture (different page aspect ratio).
+    img2=Image.new('RGB',(1200,380),'white'); draw2=ImageDraw.Draw(img2)
+    draw2.text((50,50),'1. 什么是 RAII？',font=font,fill='black')
+    draw2.text((50,145),'Answer: C++ 资源管理',font=font,fill='black')
+    scan2=t/'scan-regression.pdf'; img2.save(scan2,'PDF',resolution=150)
+    page2=wait_job(c,scan2,'application/pdf')['pages'][0]
+    assert page2['method']=='ocr' and 'RAII' in page2['text'] and page2['blocks'],page2
+    print('Actual OCR regression scan',repr(page2['text']))
     duplicate=c.post('/api/import',files={'file':('duplicate.png',png.read_bytes(),'image/png')}).json();assert duplicate['duplicate']; assert c.post('/api/import',files={'file':('invalid.bin',b'\xff\x00\x89','application/octet-stream')}).status_code==415
     jid=duplicate['id']; res=c.post(f'/api/import/{jid}/confirm',json={'drafts':[{'kind':'question','title':'OCR test','body':'Corrected text','answer':'RAII','page':1}], 'pages':['Corrected']});assert res.status_code==200,res.text;assert c.post(f'/api/import/{jid}/confirm',json={'drafts':[{'title':'Duplicate'}]}).status_code==409;assert c.get(f'/api/import/{jid}').json()['pages'][0]['original']!='Corrected'
 

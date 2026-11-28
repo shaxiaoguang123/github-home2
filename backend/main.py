@@ -1,5 +1,5 @@
 from __future__ import annotations
-import contextlib, datetime as dt, hashlib, io, json, os, re, secrets, sqlite3, threading, time, zipfile
+import contextlib, datetime as dt, hashlib, io, json, math, os, re, secrets, sqlite3, threading, time, zipfile
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile, File
@@ -438,9 +438,9 @@ def identify(data):
         if '\x00' in t: deny(415,'Unsupported file')
         return 'txt'
     except UnicodeError: deny(415,'Unsupported file')
-def ocr_image(im):
+def ocr_image(im,dpi=None):
     import pytesseract
-    d=pytesseract.image_to_data(im,lang='chi_sim+eng',output_type=pytesseract.Output.DICT,timeout=90); blocks=[]
+    d=pytesseract.image_to_data(im,lang='chi_sim+eng',output_type=pytesseract.Output.DICT,config=f'--dpi {dpi}' if dpi else '',timeout=90); blocks=[]
     for i,t in enumerate(d['text']):
         if t.strip(): blocks.append({'text':t,'confidence':float(d['conf'][i]),'box':[d[k][i] for k in ('left','top','width','height')],'line':(d['block_num'][i],d['par_num'][i],d['line_num'][i])})
     lines={}
@@ -465,7 +465,15 @@ def extract_job(id):
                 text=(p.extract_text() or '').strip(); blocks=[]; method='text'
                 if len(text)<15:
                     if pdf is None: pdf=pdfium.PdfDocument(str(path))
-                    text,blocks=ocr_image(pdf[i].render(scale=2).to_pil()); method='ocr'
+                    # 300 DPI improves small technical text; bound raster memory.
+                    with contextlib.closing(pdf[i]) as page:
+                        width,height=page.get_size()
+                        if not all(math.isfinite(v) and v>0 for v in (width,height)):
+                            raise ValueError('Invalid PDF page size')
+                        scale=min(300/72, math.sqrt(24_000_000/(width*height)), 8192/max(width,height))
+                        with contextlib.closing(page.render(scale=scale)) as bitmap:
+                            text,blocks=ocr_image(bitmap.to_pil(),dpi=max(1,round(scale*72)))
+                    method='ocr'
                 pages.append({'page':i+1,'text':text,'original':text,'blocks':blocks,'method':method})
                 with conn() as c:
                     if c.execute('SELECT status FROM imports WHERE id=?',(id,)).fetchone()[0]=='cancelled': return
