@@ -9,7 +9,7 @@ const btn=(label,fn,cls='button',props={})=>h('button',{type:'button',className:
 const input=(val,fn,props={})=>h('input',{value:val==null?'':val,onChange:e=>fn(e.target.value),...props});
 const area=(val,fn,props={})=>h('textarea',{value:val||'',onChange:e=>fn(e.target.value),...props});
 const select=(val,fn,opts,props={})=>h('select',{value:val||'',onChange:e=>fn(e.target.value),...props},opts.map(x=>h('option',{key:x[0],value:x[0]},x[1])));
-const field=(label,child)=>h('label',{className:'field'},h('span',null,label),child);
+const field=(label,child)=>h('label',{className:'field'},h('span',null,label),React.cloneElement(child,{'aria-label':label}));
 const empty=(text,action)=>h('div',{className:'empty'},h('span',{className:'empty-icon'},'◇'),h('h3',null,text),h('p',null,'你的知识空间从这里开始。'),action);
 const date=v=>v?new Date(v).toLocaleDateString('zh-CN',{year:'numeric',month:'short',day:'numeric'}):'—';
 const slug=()=>location.hash.replace(/^#\/?/,'')||'home';
