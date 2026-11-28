@@ -1,0 +1,3 @@
+# Browser report — blocked
+
+Test command: `python tests/smoke.py`. Actual Uvicorn backend started with a temporary database. Chromium 144.0.7559.96 launched. First navigation to `http://127.0.0.1:8766/` was rejected by managed policy: `net::ERR_BLOCKED_BY_ADMINISTRATOR`. No screenshots exist, no browser interactions passed. Do not count this as successful E2E. Test script retains real browser flow for setup, CRUD, search, practice, privacy, actual import, timer, backup, desktop/tablet/mobile and theme checks. CI uses an authorized hosted runner. Original acceptance scenarios and five-resolution/dual-theme all-page review still outstanding.

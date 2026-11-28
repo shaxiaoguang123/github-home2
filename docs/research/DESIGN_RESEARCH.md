@@ -1,0 +1,7 @@
+# Actual reference inspection
+
+- EXIST-D: https://github.com/EXIST-D/exist-d.github.io — read `DESIGN.md`, `src/styles/home.css`, `src/styles/header.css`. Design moves toward editorial single-column reading, warm paper, 720px article area, dark palette; CSS staggered `.char`, marker and `stroke-dashoffset` brush, paper navigation previews with hover/focus bridge. Borrow visual principles, not original code/content.
+- Shiro: https://github.com/Innei/Shiro — inspected `apps/web/src` structure and `ADDITIONAL_TERMS.md`; license AGPL-3.0 + commercial-use restrictions, so no code reuse. Paper reading and navigation are inspirations; deeper component inspection and live-site comparison outstanding.
+- Nim: https://github.com/ibelick/nim — inspected `components/ui`, read `magnetic.tsx`: pointer distance influences spring motion values, listener cleanup on unmount. Our implementation uses original reduced-motion CSS and optional Motion transition, not a copied component.
+- Motion Primitives: https://github.com/ibelick/motion-primitives — read `components/core/text-effect.tsx` and `LICENCE.md`. MIT license; variants, segmented text/stagger/aria-hidden. Original title implementation inspired by semantic stagger. No source copied.
+- Linear, Antfu, shadcn/ui, GSAP, Awwwards and other live-site references from task book: full live-site/component study remains incomplete because current browser/network environment is blocked. Do not claim exhaustive research.

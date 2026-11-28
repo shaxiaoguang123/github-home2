@@ -1,0 +1,40 @@
+name: Workspace verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install system OCR dependencies
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-chi-sim fonts-noto-cjk
+      - name: Install Python packages
+        run: python -m pip install -r backend/requirements.txt
+      - name: Install frontend dependencies
+        run: npm --prefix frontend install
+      - name: Frontend type check, syntax check and production build
+        run: |
+          npm --prefix frontend run typecheck
+          npm --prefix frontend run test:syntax
+          npm --prefix frontend run build
+      - name: HTTP integration tests with actual OCR and database
+        run: python -m pytest -q -s tests/test_api.py
+      - name: Install Playwright browser
+        run: python -m playwright install --with-deps chromium
+      - name: Real browser smoke test
+        run: python tests/smoke.py
+      - name: Upload synthetic screenshots only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: docs/testing/screenshots/*.png
+          if-no-files-found: warn

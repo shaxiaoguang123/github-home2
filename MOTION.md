@@ -1,0 +1,3 @@
+# Motion
+
+CSS tokens: fast 160 ms, normal 280 ms; easing cubic-bezier(.2,.75,.25,1). Original per-character stagger 75 ms, rising 700 ms, hand-drawn underline/highlighter transform, paper-hover navigation, route fade/translate, dialog scaling, metric rise, heatmap hover, answer reveal, progress transitions. Modern TypeScript entry additionally uses Motion `animate` on route transitions (cleanup stops previous animation). Offline React UMD uses CSS only. Reduced motion is handled by media query and administrator setting. Theme switching is CSS-based. Current implementation lacks shared-layout Morphing Dialog, true magnetic physics, complex SVG paths and recorded motion QA. Do not mark those requirements complete.

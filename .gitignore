@@ -1,0 +1,14 @@
+data/
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.env
+*.db
+*.sqlite*
+frontend/public/vendor/
+playwright-report/
+docs/testing/screenshots/
+*.before-restore-*/
+*.zip

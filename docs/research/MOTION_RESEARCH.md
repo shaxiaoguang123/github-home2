@@ -1,0 +1,3 @@
+# Motion findings
+
+Motion Primitives `components/core/text-effect.tsx` uses parent/child variants and staggerChildren; Nim `components/ui/magnetic.tsx` uses useMotionValue/useSpring and event cleanup. EXIST-D `home.css` and `header.css` demonstrate CSS marker, per-character transform and brush dash. Chosen implementation: CSS transforms and opacity for low-overhead presentation and transitions; modern Vite entry calls Motion `animate`, cancels previous transition, honors reduced-motion. This has not yet been verified in browser; advanced shared element and magnetic implementations remain pending.
